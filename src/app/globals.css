@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+/* Compass design tokens, from "Compass — Brand and App Designs" (same values as mobile/src/constants/theme.ts). */
+@theme {
+  --color-brand: #1f5eff;
+  --color-brand-tint: #e8eeff;
+  --color-navy: #1b2a3a;
+  --color-terracotta: #c8623a;
+  --color-sunrise: #ff7a1a;
+  --color-sunrise-tint: #fff0e6;
+  --color-ok: #067a55;
+  --color-ok-tint: #e6f4ee;
+  --color-warn: #b5431a;
+  --color-danger: #b42318;
+  --color-sun: #ffb547;
+
+  --color-ink: #0f172a;
+  --color-text: #111827;
+  --color-text-2: #5b6475;
+  --color-text-3: #8a93a6;
+  --color-line: #dadde6;
+  --color-divider: #eef0f5;
+  --color-field: #f3f4f8;
+  --color-mist: #f3f5fa;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-caslon), ui-serif, Georgia, serif;
+}
+
+@layer base {
+  html {
+    color: var(--color-text);
+    background: #fff;
+  }
+  body {
+    font-family: var(--font-sans);
+  }
+  /* Number inputs: no spinners; values are typed. */
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+}
