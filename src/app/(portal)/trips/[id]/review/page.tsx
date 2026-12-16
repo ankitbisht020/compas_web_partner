@@ -8,6 +8,7 @@ import { TripStatusBadge } from '@/components/trip-status';
 import { Button, ButtonLink, ErrorNote } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { dateRange, inr } from '@/lib/format';
+import { useMe } from '@/lib/queries';
 import { CATEGORIES, type TripEditor } from '@/lib/types';
 import { EditorFrame, StepFooter, tripStepHref, useApplyTrip, useTripEditor } from '../../editor';
 
@@ -18,6 +19,8 @@ export default function ReviewStepPage() {
 
 function ReviewStep({ editor }: { editor: TripEditor }) {
   const applyTrip = useApplyTrip();
+  const application = useMe().data?.organiser?.application.status;
+  const approved = application === 'approved';
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { trip, departures, missing } = editor;
@@ -42,6 +45,22 @@ function ReviewStep({ editor }: { editor: TripEditor }) {
     <EditorFrame step={4} heading="Review and submit" editor={editor}>
       <div className="max-w-[780px]">
         <StatusMessage editor={editor} />
+
+        {trip.status === 'draft' && application && !approved && (
+          <div className="mb-8 rounded-2xl border border-brand/20 bg-brand-tint px-5 py-4 text-[15px] text-text">
+            <p className="font-bold text-[#1a3fa8]">
+              {application === 'submitted' ? 'Your business verification is in review' : 'Verify your business first'}
+            </p>
+            <p className="mt-1">
+              {application === 'submitted'
+                ? 'You can submit this trip as soon as Compass approves your documents, usually within 1–2 working days.'
+                : 'Trips can be submitted once Compass has checked your business documents.'}{' '}
+              <Link href="/application" className="font-bold text-brand hover:underline">
+                {application === 'submitted' ? 'View application' : 'Add documents'}
+              </Link>
+            </p>
+          </div>
+        )}
 
         {missing.length > 0 && trip.status !== 'published' && (
           <div className="mb-8 rounded-2xl border border-sunrise/40 bg-sunrise-tint px-5 py-4">
@@ -105,7 +124,7 @@ function ReviewStep({ editor }: { editor: TripEditor }) {
                 Back
               </ButtonLink>
               {trip.status === 'draft' && (
-                <Button onClick={submit} loading={submitting} disabled={missing.length > 0}>
+                <Button onClick={submit} loading={submitting} disabled={missing.length > 0 || !approved}>
                   Submit trip
                 </Button>
               )}

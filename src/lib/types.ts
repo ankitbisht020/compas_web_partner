@@ -2,8 +2,18 @@
 
 export type RefundRules = { refundable: boolean; tiers: { daysBefore: number; percent: number }[] };
 
+export type ApplicationStatus = 'draft' | 'submitted' | 'approved' | 'rejected';
+
+export type ApplicationSummary = {
+  status: ApplicationStatus;
+  submittedAt?: string;
+  reviewedAt?: string;
+  /** Why Compass rejected it. */
+  note?: string;
+};
+
 export type PartnerMe = {
-  user: { id: string; name: string | null; phone: string };
+  user: { id: string; name: string | null; phone: string; role: 'traveller' | 'organiser' | 'admin' };
   organiser: {
     id: string;
     name: string;
@@ -12,8 +22,21 @@ export type PartnerMe = {
     basedIn: string;
     about: string;
     customCancellation: boolean;
+    application: ApplicationSummary;
   } | null;
   role: 'owner' | 'staff' | null;
+};
+
+export type DocumentKind = 'pan' | 'business_proof' | 'bank_proof' | 'tourism_registration';
+
+export type DocumentRequirement = { kind: DocumentKind; title: string; hint: string; required: boolean };
+
+export type OrganiserDocument = { id: string; kind: DocumentKind; fileName: string; mimeType: string; size: number; uploadedAt: string };
+
+export type Application = ApplicationSummary & {
+  requirements: DocumentRequirement[];
+  documents: OrganiserDocument[];
+  missing: DocumentKind[];
 };
 
 export const BUSINESS_TYPES = ['Proprietorship', 'Partnership', 'LLP', 'Private limited', 'Other'] as const;
@@ -75,7 +98,8 @@ export type Overview = {
     start: string;
     end: string;
   }[];
-  example: SeatPayout;
+  /** Missing until the organiser has a departure with a price. */
+  example?: SeatPayout;
 };
 
 export type TripStatus = 'draft' | 'in_review' | 'published' | 'archived';

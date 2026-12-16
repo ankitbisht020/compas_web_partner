@@ -1,7 +1,8 @@
 # Compass for Organisers
 
-The organiser (partner) portal: trip operators log in, list trips, add dated departures, see who has
-booked and what they will be paid. Next.js 16 (App Router), React 19, Tailwind 4 and TanStack Query.
+The organiser (partner) portal: trip operators log in, get their business verified, list trips, add
+dated departures, see who has booked and what they will be paid. The Compass team's admin panel
+lives here too, at `/admin`. Next.js 16 (App Router), React 19, Tailwind 4 and TanStack Query.
 All data comes from the Compass API in `../backend`.
 
 ## Run it
@@ -20,6 +21,8 @@ npm run build
 Log in with the demo organiser's number **98110 22334**. In development the API sends no SMS: the
 login screen shows the code. Any other number can sign up as a new organiser at `/join`.
 
+Log in with **98000 00001** for the admin panel (the demo Compass team account).
+
 GitHub Actions (`.github/workflows/ci.yml`) runs the typecheck, lint and build on pushes to `main`
 and `develop` and on pull requests.
 
@@ -33,14 +36,17 @@ The browser never sees the API's tokens. The portal's own server keeps them in h
   refreshes it once and retries; if that fails, the cookies are cleared and the page goes to `/login`.
 - `/uploads/*` (trip photos) is rewritten to the API.
 
-`src/proxy.ts` sends anyone without a session to `/login?next=…`. After logging in, people who are
-not organisers yet go to `/join` to add their business.
+`src/proxy.ts` sends anyone without a session to `/login?next=…`. After logging in, admins go to
+`/admin`, organisers to the portal, and everyone else to `/join` to add their business. A new
+organiser then lands on `/application` to upload business documents: until Compass approves them,
+a banner says so and trips can't be submitted.
 
 ## Pages
 
 | Path | What it is |
 | --- | --- |
 | `/login`, `/join` | Phone and code; business details and the organiser agreement |
+| `/application` | Business verification: PAN, proof of business, bank proof (tourism registration optional), submit, the team's note if rejected |
 | `/` | Overview: stats, upcoming departures, next payouts, what one seat pays |
 | `/trips` | Trips with status tabs (all, live, in review, drafts) |
 | `/trips/new`, `/trips/[id]` | Step 1: details, photos, itinerary, what's included |
@@ -50,6 +56,11 @@ not organisers yet go to `/join` to add their business.
 | `/bookings` | Upcoming and past departures |
 | `/departures/[id]` | Traveller list, trip leader and WhatsApp group link, CSV export |
 | `/legal/[slug]` | Public policy pages (`organiser-terms`, `privacy`, …) |
+| `/admin` | Admin panel home: what is waiting for the team |
+| `/admin/organisers`, `/admin/organisers/[id]` | Applications by status; documents, approve or reject with a note, own cancellation rules on/off |
+| `/admin/trips`, `/admin/trips/[id]` | Trips waiting for review (and live, drafts); the whole trip, approve or send back with a note |
+| `/admin/refunds` | Cancellation requests: approve with the quoted or a changed refund, or reject with a note |
+| `/admin/help`, `/admin/help/[id]` | Travellers' help requests: reply, close |
 
 ## Layout
 
@@ -58,6 +69,7 @@ src/
   proxy.ts                 redirect to /login without a session
   app/api/                 auth routes and the /api/v1 forwarder (server only)
   app/(portal)/            pages behind login, with the sidebar shell
+  app/admin/               the Compass team's panel (admin role only), its queries and pieces
   app/login, join, legal/  public pages
   components/              UI pieces (buttons, fields, tables, status badges, payout breakdown)
   lib/                     API client, query keys, API types, formatting (India time, ₹)
@@ -71,5 +83,4 @@ on the client sits inside `<Suspense>`, and layouts always render their children
 
 ## Not done yet
 
-KYC and bank details, the payouts page, enquiries, reviews, cancelling a departure, and staff
-invites. These need backend work first (see `../backend/README.md`).
+The payouts page, enquiries, reviews, cancelling a departure, and staff invites. These need backend work first (see `../backend/README.md`).

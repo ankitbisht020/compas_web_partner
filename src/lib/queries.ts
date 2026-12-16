@@ -3,7 +3,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { api } from '@/lib/api';
-import type { Manifest, Overview, PartnerMe, TripEditor, TripList, DepartureSummary } from '@/lib/types';
+import type { Application, Manifest, Overview, PartnerMe, TripEditor, TripList, DepartureSummary } from '@/lib/types';
 
 export const meQuery = queryOptions({
   queryKey: ['partner', 'me'],
@@ -40,3 +40,8 @@ export const manifestQuery = (id: string) =>
   });
 
 export const useMe = () => useQuery(meQuery);
+
+export const applicationQuery = queryOptions({
+  queryKey: ['partner', 'application'],
+  queryFn: () => api<{ application: Application }>('/partner/application'),
+});

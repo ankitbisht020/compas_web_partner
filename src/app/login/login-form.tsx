@@ -64,7 +64,14 @@ export function LoginForm() {
       await request('/api/auth/verify', { method: 'POST', body: { phone, code } });
       const me = await api<PartnerMe>('/partner/me');
       queryClient.setQueryData(['partner', 'me'], me);
-      router.replace((me.organiser ? next : `/join${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`) as Route);
+      // The Compass team lands on the admin panel; organisers on their portal; everyone else finishes joining.
+      const destination =
+        me.user.role === 'admin' && (next === '/' || !me.organiser)
+          ? '/admin'
+          : me.organiser
+            ? next
+            : `/join${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`;
+      router.replace(destination as Route);
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);

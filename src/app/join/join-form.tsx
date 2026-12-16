@@ -54,9 +54,12 @@ export function JoinForm() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // Already an organiser: nothing to join.
+  // Already an organiser (or just joined): nothing to join. Until the business documents are
+  // in, the verification page is the place to be.
   useEffect(() => {
-    if (me.data?.organiser) router.replace(next as Route);
+    const organiser = me.data?.organiser;
+    if (!organiser) return;
+    router.replace((next === '/' && organiser.application.status === 'draft' ? '/application' : next) as Route);
   }, [me.data, next, router]);
 
   // Start with the name on the Compass account, once it has loaded.
@@ -96,8 +99,8 @@ export function JoinForm() {
           acceptTerms: true,
         },
       });
+      // The effect above moves on to business verification (or where they were going).
       queryClient.setQueryData(['partner', 'me'], result);
-      router.replace(next as Route);
     } catch (e2) {
       setServerErrors(fieldErrors(e2));
       setError(errorMessage(e2));
