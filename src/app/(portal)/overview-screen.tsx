@@ -115,9 +115,11 @@ export function OverviewScreen() {
               ))}
             </ul>
           )}
-          <div className="mt-6">
-            <PayoutBreakdown payout={example} />
-          </div>
+          {example && (
+            <div className="mt-6">
+              <PayoutBreakdown payout={example} />
+            </div>
+          )}
         </aside>
       </div>
     </>
